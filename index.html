@@ -1435,13 +1435,14 @@ function doGet() {
 
       const members = ['Lokesh','Anmol','Mohit','Sneha','Ujjwal','Vinay'];
       document.getElementById('member-tracker-grid').innerHTML = members.map((m, i) => {
+        const mKey = m.toLowerCase();
         const mRows = rows.filter(r => (r.collectorRef || '').toLowerCase() === m);
         const pct = Math.min(100, Math.round((mRows.length / 50) * 100));
         const link = `${base}?ref=${m}`;
         return `
           <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/70 space-y-2.5">
             <div class="flex items-center justify-between">
-              <span class="font-bold text-sm text-navy">Member ${i + 1} <span class="text-xs font-normal text-slate-400">(?ref=${m})</span></span>
+              <span class="font-bold text-sm text-navy"> ${m} <span class="text-xs font-normal text-slate-400">(?ref=${m})</span></span>
               <span class="text-xs font-bold ${mRows.length >= 50 ? 'text-emerald-600' : 'text-brand'}">${mRows.length} / 50</span>
             </div>
             <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
