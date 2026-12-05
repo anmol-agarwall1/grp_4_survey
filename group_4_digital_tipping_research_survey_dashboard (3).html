@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consumer Dining &amp; Payment Study — Group 4 Marketing Research</title>
+
+  <!-- Google Fonts: Source Serif 4 (Academic Headings) & Inter (Clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Source Serif 4', 'Georgia', 'serif']
+          },
+          colors: {
+            navy: '#0F172A',
+            brand: '#3730A3',
+            brandDark: '#312E81',
+            accent: '#0D9488',
+            surface: '#F8FAFC',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Chart.js for Google Forms-style Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- SheetJS for Excel (.xlsx) & CSV Export -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #F8FAFC; color: #0F172A; }
+    .font-academic { font-family: 'Source Serif 4', Georgia, serif; }
+    .likert-btn input:checked + span {
+      background-color: #3730A3;
+      color: #ffffff;
+      border-color: #3730A3;
+      box-shadow: 0 2px 6px rgba(55, 48, 163, 0.35);
+    }
+    .radio-card input:checked + div {
+      border-color: #3730A3;
+      background-color: #EEF2FF;
+    }
+    /* Jagged thermal receipt bottom edge */
+    .receipt-jagged {
+      position: relative;
+    }
+    .receipt-jagged::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -8px;
+      height: 8px;
+      background: linear-gradient(-45deg, transparent 5px, #ffffff 5px),
+                  linear-gradient(45deg, transparent 5px, #ffffff 5px);
+      background-size: 10px 10px;
+      background-repeat: repeat-x;
+      filter: drop-shadow(0 2px 1px rgba(15, 23, 42, 0.08));
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #3730A3;
+      cursor: pointer;
+      border: 2px solid #fff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] antialiased">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl bg-navy px-4 py-3 text-sm font-medium text-white shadow-lg transition-all">
+    <span id="toast-msg">Done!</span>
+  </div>
+
+  <!-- Top Sticky Progress Bar (Survey Mode) -->
+  <header id="survey-header" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-7 h-7 rounded-lg bg-navy text-white flex items-center justify-center text-xs font-bold shrink-0">G4</span>
+        <div class="min-w-0">
+          <div class="font-semibold text-sm text-navy truncate">Consumer Dining &amp; Payment Study</div>
+          <div class="text-[11px] text-slate-500 truncate hidden sm:block">Behavioral Marketing Research · India</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="step-indicator" class="text-xs font-semibold text-brand bg-indigo-50 border border-indigo-100 px-2.5 py-1 rounded-full">Section 1 of 7</span>
+      </div>
+    </div>
+    <div class="w-full h-1.5 bg-slate-100">
+      <div id="progress-bar" class="h-full bg-brand transition-all duration-300" style="width: 14.28%;"></div>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- MAIN SURVEY VIEW                                                        -->
+  <!-- ======================================================================= -->
+  <main id="survey-view" class="flex-1 w-full max-w-3xl mx-auto px-4 py-6 sm:py-8">
+    <!-- Welcome & Informed Consent Banner (Shown only on Section 1) -->
+    <div id="intro-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-6">
+      <div class="h-2 bg-gradient-to-r from-navy via-brand to-accent"></div>
+      <div class="p-6 sm:p-8">
+        <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-brand bg-indigo-50 border border-indigo-100 px-3 py-1 rounded-full mb-3">
+          Business School Marketing Research · Group 4
+        </div>
+        <h1 class="font-academic text-2xl sm:text-3xl font-bold text-navy mb-2.5 leading-tight">
+          Dining Experience &amp; Payment Decisions in India
+        </h1>
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-5">
+          You are invited to participate in an academic consumer-behavior study examining how diners in India experience restaurant billing, tips, and service charges. You will read a short dining scenario and answer questions about your perceptions and likely choices.
+        </p>
+        <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 space-y-2 text-xs sm:text-sm text-slate-700">
+          <div class="font-semibold text-navy text-xs uppercase tracking-wider mb-1">Participant Information &amp; Ethics Statement</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+            <div class="flex items-start gap-2"><span class="text-brand font-bold">•</span><span><strong>Duration:</strong> Approx. 4–5 minutes</span></div>
+            <div class="flex items-start gap-2"><span class="text-accent font-bold">•</span><span><strong>Confidentiality:</strong> 100% anonymous; no login required</span></div>
+            <div class="flex items-start gap-2"><span class="text-slate-600 font-bold">•</span><span><strong>Voluntary:</strong> No right or wrong answers; withdraw anytime</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dynamic Form -->
+    <form id="survey-form" novalidate>
+      <div id="section-container" class="space-y-5"></div>
+
+      <!-- Inline Validation Banner -->
+      <div id="validation-banner" class="hidden mt-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 flex items-start gap-2.5">
+        <svg class="w-5 h-5 shrink-0 mt-0.5 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span id="validation-msg">Please answer all required questions before continuing.</span>
+      </div>
+
+      <!-- Navigation Controls -->
+      <div id="nav-controls" class="mt-6 flex items-center justify-between gap-3">
+        <button type="button" id="btn-back" class="hidden px-5 py-3 rounded-xl border border-slate-300 bg-white text-slate-700 font-medium text-sm hover:bg-slate-50 active:scale-[0.99] transition">
+          ← Back
+        </button>
+        <div class="flex-1"></div>
+        <button type="button" id="btn-next" class="px-6 py-3 rounded-xl bg-brand text-white font-semibold text-sm shadow-sm hover:bg-brandDark active:scale-[0.99] transition">
+          Next →
+        </button>
+        <button type="submit" id="btn-submit" class="hidden px-7 py-3 rounded-xl bg-emerald-600 text-white font-semibold text-sm shadow-sm hover:bg-emerald-700 active:scale-[0.99] transition flex items-center gap-2">
+          <span id="submit-text">Submit Survey</span>
+        </button>
+      </div>
+    </form>
+
+    <!-- Decline Consent Screen -->
+    <div id="decline-screen" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center">
+      <div class="text-4xl mb-3">🙏</div>
+      <h2 class="font-academic text-xl font-bold text-navy mb-2">Thank You for Your Time</h2>
+      <p class="text-slate-600 text-sm sm:text-base max-w-md mx-auto mb-6">
+        You chose not to participate in this survey. No data has been recorded. You may safely close this page.
+      </p>
+      <button type="button" onclick="location.reload()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">
+        Start Over
+      </button>
+    </div>
+
+    <!-- Submission Confirmation & Academic Debriefing Screen -->
+    <div id="thankyou-screen" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="h-2 bg-gradient-to-r from-accent to-brand"></div>
+      <div class="p-7 sm:p-10 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-bold mx-auto mb-4">✓</div>
+        <h2 class="font-academic text-2xl sm:text-3xl font-bold text-navy mb-2">Response Recorded — Thank You!</h2>
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed max-w-lg mx-auto mb-4">
+          Thank you for contributing to our academic marketing research study on restaurant payment experiences in India.
+        </p>
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs font-mono text-slate-700 mb-6">
+          <span>Reference ID:</span>
+          <strong id="ref-id-badge" class="text-navy">G4-000000</strong>
+        </div>
+        <div class="text-left max-w-xl mx-auto rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-5 text-xs sm:text-sm text-slate-600 space-y-2">
+          <div class="font-bold text-navy uppercase tracking-wider text-[11px]">Post-Study Academic Debriefing</div>
+          <p class="leading-relaxed">
+            This experiment examines whether default restaurant service charges influence customer payments through social discomfort—and how billing formats affect gratitude and return intention. Under the <strong>Central Consumer Protection Authority (CCPA) Guidelines (2022)</strong>, upheld by the <strong>Delhi High Court (2025)</strong>, restaurant service charges in India are strictly voluntary and cannot be levied mandatorily.
+          </p>
+          <p class="text-xs text-slate-500 pt-1">— Group 4 · Consumer Behavior &amp; Marketing Research Team</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- RESEARCHER DASHBOARD (Passcode: group4)                                 -->
+  <!-- ======================================================================= -->
+  <section id="dashboard-view" class="hidden flex-1 w-full max-w-6xl mx-auto px-4 py-6 sm:py-8">
+    <!-- Dashboard Header -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-brand">Group 4 · Researcher Dashboard</span>
+          <span id="db-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700">Checking Backend...</span>
+        </div>
+        <h1 class="font-academic text-xl sm:text-2xl font-bold text-navy">Digital Tipping Experiment — Analytics, Quotas &amp; ANOVA</h1>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="btn-refresh-cloud" class="px-3.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50 text-brand text-sm font-semibold hover:bg-indigo-100 transition">
+          ↻ Sync Live Data
+        </button>
+        <button type="button" id="btn-top-xlsx" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition shadow-sm">
+          ⬇ Master Excel (.xlsx)
+        </button>
+        <button type="button" id="btn-top-csv" class="px-4 py-2 rounded-xl bg-navy text-white text-sm font-semibold hover:bg-slate-800 transition shadow-sm">
+          ⬇ ANOVA CSV
+        </button>
+        <button type="button" id="btn-exit-dash" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-medium hover:bg-slate-50 transition">
+          Back to Survey
+        </button>
+      </div>
+    </div>
+
+    <!-- Dashboard Navigation Tabs -->
+    <div class="flex items-center gap-2 border-b border-slate-200 mb-6 overflow-x-auto">
+      <button type="button" data-tab="overview" class="dash-tab shrink-0 px-5 py-3 text-sm font-semibold border-b-2 border-brand text-brand">
+        1. Overview &amp; Quotas
+      </button>
+      <button type="button" data-tab="analytics" class="dash-tab shrink-0 px-5 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-navy">
+        2. Visual Analytics &amp; ANOVA
+      </button>
+      <button type="button" data-tab="data" class="dash-tab shrink-0 px-5 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-navy">
+        3. Data Table &amp; Export
+      </button>
+      <button type="button" data-tab="hosting" class="dash-tab shrink-0 px-5 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-navy">
+        4. GitHub Hosting &amp; Cloud Sync
+      </button>
+    </div>
+
+    <!-- TAB 1: OVERVIEW & QUOTAS -->
+    <div id="tab-overview" class="space-y-6">
+      <!-- Top KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Responses</div>
+          <div class="mt-1 flex items-baseline gap-1.5">
+            <span id="kpi-total" class="text-2xl sm:text-3xl font-bold text-navy">0</span>
+            <span class="text-xs font-medium text-slate-400">/ 300</span>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Clean Valid Rows</div>
+          <div id="kpi-clean" class="text-2xl sm:text-3xl font-bold text-emerald-600 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Median Time</div>
+          <div id="kpi-median" class="text-2xl sm:text-3xl font-bold text-navy mt-1">0s</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Attention Pass</div>
+          <div id="kpi-attn" class="text-2xl sm:text-3xl font-bold text-brand mt-1">0%</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm col-span-2 lg:col-span-1">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Manip. Checks</div>
+          <div id="kpi-manip" class="text-2xl sm:text-3xl font-bold text-amber-600 mt-1">0%</div>
+        </div>
+      </div>
+
+      <!-- 6-Member Group Collector Tracker -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-navy">6-Member Group Collector Tracker (50 Each = 300 Target)</h3>
+            <p class="text-xs text-slate-500">Each member shares their unique link to automatically track individual data collection and export their own 50-row Excel file.</p>
+          </div>
+          <button type="button" id="btn-copy-master" class="shrink-0 px-3.5 py-2 rounded-xl bg-indigo-50 text-brand text-xs font-semibold hover:bg-indigo-100 transition">
+            Copy General Auto-Random Link
+          </button>
+        </div>
+        <div id="member-tracker-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- 2 x 3 Experimental Cell Balance Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="mb-4">
+          <h3 class="text-base font-bold text-navy">2 × 3 Experimental Cell Balance (Min 30 / Ideal 50 per Cell)</h3>
+          <p class="text-xs text-slate-500">Click any test link to preview that exact condition.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 text-xs uppercase">
+                <th class="py-2.5 px-3">Charge Format</th>
+                <th class="py-2.5 px-3">Dining Alone (Audience 0)</th>
+                <th class="py-2.5 px-3">With 3 Colleagues (Audience 1)</th>
+                <th class="py-2.5 px-3">Row Total</th>
+              </tr>
+            </thead>
+            <tbody id="cell-balance-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: VISUAL ANALYTICS & ANOVA -->
+    <div id="tab-analytics" class="hidden space-y-6">
+      <div id="analytics-empty" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500">
+        No responses yet. Submit a survey or click <strong>Seed 12 Demo Responses</strong> in Tab 3 to preview all charts.
+      </div>
+      <!-- 2 x 3 ANOVA Cell Means Summary Table -->
+      <div id="anova-summary-card" class="hidden bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <div class="mb-3">
+          <h3 class="text-base font-bold text-navy">2 × 3 Experimental Cell Means (Quick ANOVA Preview)</h3>
+          <p class="text-xs text-slate-500">Live comparison of key Dependent Variables and Mediators across all 6 conditions.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 text-[11px] uppercase bg-slate-50">
+                <th class="py-2.5 px-3">Condition</th>
+                <th class="py-2.5 px-3 text-center">n</th>
+                <th class="py-2.5 px-3 text-center">% Kept</th>
+                <th class="py-2.5 px-3 text-center">Avg Extra (₹)</th>
+                <th class="py-2.5 px-3 text-center">Embar. (1–7)</th>
+                <th class="py-2.5 px-3 text-center">Gratitude (1–7)</th>
+                <th class="py-2.5 px-3 text-center">Fairness (1–7)</th>
+                <th class="py-2.5 px-3 text-center">Return (1–7)</th>
+              </tr>
+            </thead>
+            <tbody id="anova-summary-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="charts-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+    </div>
+
+    <!-- TAB 3: DATA TABLE & ANOVA-READY EXPORT -->
+    <div id="tab-data" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="inline-flex items-center gap-2 cursor-pointer bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl text-sm font-medium text-navy">
+            <input type="checkbox" id="filter-clean-only" class="w-4 h-4 accent-brand rounded" />
+            <span>Clean Only (Passed Attn + Manip + Not Speeder)</span>
+          </label>
+          <span id="table-row-count" class="text-xs font-semibold text-slate-500">0 rows</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-seed-demo" class="px-3.5 py-2 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold hover:bg-amber-100 transition">
+            + Seed 12 Demo Responses
+          </button>
+          <button type="button" id="btn-clear-demo" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold hover:bg-rose-100 transition">
+            Clear Demo Data
+          </button>
+          <button type="button" id="btn-tab-xlsx" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition">
+            ⬇ Master Excel (.xlsx)
+          </button>
+          <button type="button" id="btn-tab-csv" class="px-4 py-2 rounded-xl bg-navy text-white text-xs font-semibold hover:bg-slate-800 transition">
+            ⬇ ANOVA CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto max-h-[520px]">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-slate-50 sticky top-0 border-b border-slate-200 text-slate-600 uppercase">
+              <tr>
+                <th class="py-3 px-3">Ref</th>
+                <th class="py-3 px-3">Form</th>
+                <th class="py-3 px-3">Format / Aud</th>
+                <th class="py-3 px-3">Q6 Keep</th>
+                <th class="py-3 px-3">Q7 Extra (₹)</th>
+                <th class="py-3 px-3">Embar.</th>
+                <th class="py-3 px-3">Grat.</th>
+                <th class="py-3 px-3">Return</th>
+                <th class="py-3 px-3">City (Tier)</th>
+                <th class="py-3 px-3">Time</th>
+                <th class="py-3 px-3">Clean?</th>
+              </tr>
+            </thead>
+            <tbody id="data-table-body" class="divide-y divide-slate-100 text-slate-700"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: GITHUB HOSTING & GOOGLE SHEETS CLOUD SYNC -->
+    <div id="tab-hosting" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-navy">Host on GitHub Pages with Live Google Sheets Storage</h3>
+            <p class="text-xs text-slate-500 mt-0.5">GitHub Pages hosts static HTML only. Connect a free Google Sheet in 2 minutes so every mobile submission saves automatically and loads live into this Dashboard.</p>
+          </div>
+          <span id="sheet-conn-pill" class="shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">Not Connected Yet</span>
+        </div>
+
+        <ol class="list-decimal list-inside space-y-2 text-sm text-slate-700 bg-slate-50 rounded-xl p-4 border border-slate-200">
+          <li>Create a new <strong>Google Sheet</strong> (e.g., <em>Group 4 Tipping Data</em>) and open <strong>Extensions → Apps Script</strong>.</li>
+          <li>Delete any existing code, paste the script below, and click <strong>Deploy → New deployment → Web app</strong>.</li>
+          <li>Set <em>Execute as:</em> <strong>Me</strong> and <em>Who has access:</em> <strong>Anyone</strong>, then authorize and copy the <strong>Web App URL</strong>.</li>
+          <li>Paste that URL into <code class="bg-slate-200 px-1.5 py-0.5 rounded text-xs">const GOOGLE_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbxccQuS4CWgjK1-VASiJpzOW7eNa0GYSLWPhg2N7Hm-cSBn0A66OS_zdGARz5h8ORxehA/exec" ;</code> inside <code class="bg-slate-200 px-1.5 py-0.5 rounded text-xs">index.html</code>, then upload <code class="bg-slate-200 px-1.5 py-0.5 rounded text-xs">index.html</code> to your GitHub repository and enable <strong>Settings → Pages</strong>.</li>
+        </ol>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Google Apps Script (Two-Way Save + Live Dashboard Sync)</span>
+            <button type="button" id="btn-copy-apps-script" class="px-3 py-1.5 rounded-lg bg-brand text-white text-xs font-semibold hover:bg-brandDark transition">
+              📋 Copy Apps Script
+            </button>
+          </div>
+          <pre id="apps-script-code" class="bg-slate-900 text-slate-100 rounded-xl p-4 text-[11px] leading-relaxed overflow-x-auto max-h-64 font-mono"></pre>
+        </div>
+
+        <div class="pt-2 border-t border-slate-200">
+          <label for="sheet-url-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Test / Override Web App URL in This Browser</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="url" id="sheet-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
+            <button type="button" id="btn-save-sheet-url" class="px-5 py-2.5 rounded-xl bg-accent text-white text-sm font-semibold hover:bg-teal-700 transition">
+              Connect &amp; Sync
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1.5">Note: Saving here tests the connection on your device. For all respondents on GitHub Pages, paste the URL into <code class="text-slate-600">GOOGLE_SHEET_API_URL</code> inside <code class="text-slate-600">index.html</code>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Passcode Modal -->
+  <div id="passcode-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
+      <h3 class="text-lg font-bold text-navy mb-1">Researcher Dashboard</h3>
+      <p class="text-sm text-slate-500 mb-4">Enter the Group 4 passcode to view quotas, charts, and ANOVA exports.</p>
+      <input type="password" id="passcode-input" placeholder="Enter passcode (group4)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand mb-2" />
+      <p id="passcode-error" class="hidden text-xs text-rose-600 mb-3">Incorrect passcode. Please try again.</p>
+      <div class="flex justify-end gap-2 mt-3">
+        <button type="button" id="passcode-cancel" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</button>
+        <button type="button" id="passcode-submit" class="px-5 py-2 rounded-xl bg-brand text-white text-sm font-semibold hover:bg-brandDark">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtle Footer -->
+  <footer class="mt-auto border-t border-slate-200 bg-white py-4 px-4">
+    <div class="max-w-3xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <span>Academic Marketing Research · Group 4: Digital Tipping Study</span>
+      <button type="button" id="open-dash-link" class="text-slate-500 hover:text-brand underline underline-offset-2 transition">
+        Researcher Dashboard
+      </button>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- APPLICATION LOGIC (CLOUD SYNC + 7-SECTION SURVEY + ANOVA DASHBOARD)     -->
+  <!-- ======================================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // GITHUB PAGES CLOUD STORAGE CONFIGURATION
+    // Paste your Google Apps Script Web App URL below before uploading to GitHub:
+    // =========================================================================
+    const GOOGLE_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbxccQuS4CWgjK1-VASiJpzOW7eNa0GYSLWPhg2N7Hm-cSBn0A66OS_zdGARz5h8ORxehA/exec";
+
+    function getActiveSheetUrl() {
+      return (GOOGLE_SHEET_API_URL || localStorage.getItem('g4_sheet_url') || '').trim();
+    }
+
+    const APPS_SCRIPT_TEMPLATE = `function doPost(e) {
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    var data = JSON.parse(e.postData.contents);
+    var headers = sheet.getLastRow() > 0 ? sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0] : [];
+    var keys = Object.keys(data);
+    if (headers.length === 0) {
+      headers = keys;
+      sheet.appendRow(headers);
+    } else {
+      keys.forEach(function(k) {
+        if (headers.indexOf(k) === -1) {
+          headers.push(k);
+          sheet.getRange(1, headers.length).setValue(k);
+        }
+      });
+    }
+    var row = headers.map(function(h) { return data[h] !== undefined ? data[h] : ""; });
+    sheet.appendRow(row);
+    return ContentService.createTextOutput(JSON.stringify({ status: "ok" })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.toString() })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var values = sheet.getDataRange().getValues();
+  if (values.length < 2) {
+    return ContentService.createTextOutput(JSON.stringify([])).setMimeType(ContentService.MimeType.JSON);
+  }
+  var headers = values[0];
+  var rows = values.slice(1).map(function(r, idx) {
+    var obj = { id: "sheet-" + (idx + 2) };
+    headers.forEach(function(h, i) { obj[h] = r[i]; });
+    return obj;
+  });
+  return ContentService.createTextOutput(JSON.stringify(rows)).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    // -------------------------------------------------------------------------
+    // 1. HYBRID BACKEND (GOOGLE SHEETS FOR GITHUB PAGES + FIREBASE FALLBACK)
+    // -------------------------------------------------------------------------
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'group4-digital-tipping';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let allResponses = [];
+
+    function updateBackendBadge() {
+      const sheetUrl = getActiveSheetUrl();
+      const badge = document.getElementById('db-status-badge');
+      const pill = document.getElementById('sheet-conn-pill');
+      if (sheetUrl) {
+        badge.textContent = 'Google Sheets Cloud Sync';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700';
+        if (pill) {
+          pill.textContent = 'Connected to Google Sheets';
+          pill.className = 'shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        }
+      } else if (db && currentUser) {
+        badge.textContent = 'Live Preview Cloud';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-50 text-brand';
+      } else {
+        badge.textContent = 'Local Browser Mode';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700';
+      }
+    }
+
+    async function syncFromGoogleSheet(showNotice = false) {
+      const sheetUrl = getActiveSheetUrl();
+      if (!sheetUrl) return false;
+      try {
+        const res = await fetch(sheetUrl, { method: 'GET', redirect: 'follow' });
+        const rows = await res.json();
+        if (Array.isArray(rows)) {
+          rows.sort((a, b) => (Number(b.submittedAtMs) || 0) - (Number(a.submittedAtMs) || 0));
+          allResponses = rows;
+          if (!document.getElementById('dashboard-view').classList.contains('hidden')) {
+            renderDashboard();
+          }
+          if (showNotice) showToast(`Synced ${rows.length} live responses from Google Sheets!`);
+          return true;
+        }
+      } catch (err) {
+        console.error('Google Sheets sync error:', err);
+        if (showNotice) showToast('Could not fetch from Google Sheets. Check deployment access = Anyone.');
+      }
+      return false;
+    }
+
+    async function saveToGoogleSheet(payload) {
+      const sheetUrl = getActiveSheetUrl();
+      if (!sheetUrl) return false;
+      // text/plain avoids CORS preflight OPTIONS on Google Apps Script
+      await fetch(sheetUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return true;
+    }
+
+    async function initBackend() {
+      const sheetUrl = getActiveSheetUrl();
+      if (sheetUrl) {
+        updateBackendBadge();
+        await syncFromGoogleSheet(false);
+        return;
+      }
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            currentUser = cred.user;
+          } else {
+            const cred = await signInAnonymously(auth);
+            currentUser = cred.user;
+          }
+          startRealtimeListener();
+        } else {
+          const saved = JSON.parse(localStorage.getItem('g4_local_responses') || '[]');
+          if (Array.isArray(saved) && saved.length) allResponses = saved;
+        }
+      } catch (err) {
+        console.error('Firebase init error:', err);
+      }
+      updateBackendBadge();
+    }
+
+    function startRealtimeListener() {
+      if (!db || !currentUser) return;
+      const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'survey_responses');
+      onSnapshot(colRef, (snap) => {
+        const rows = [];
+        snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+        rows.sort((a, b) => (b.submittedAtMs || 0) - (a.submittedAtMs || 0));
+        allResponses = rows;
+        if (!document.getElementById('dashboard-view').classList.contains('hidden')) {
+          renderDashboard();
+        }
+      }, (err) => console.error('Firestore listener error:', err));
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. EXPERIMENTAL DESIGN, TIMING & INDIAN MARKET CONSTANTS
+    // -------------------------------------------------------------------------
+    const FORMS_META = {
+      1: { chargeCode: 1, chargeKey: 'A', chargeLabel: 'Voluntary tip', audienceCode: 0, audienceKey: 'A', audienceLabel: 'Dining alone' },
+      2: { chargeCode: 1, chargeKey: 'A', chargeLabel: 'Voluntary tip', audienceCode: 1, audienceKey: 'B', audienceLabel: 'With 3 colleagues' },
+      3: { chargeCode: 2, chargeKey: 'B', chargeLabel: 'Removable by asking staff', audienceCode: 0, audienceKey: 'A', audienceLabel: 'Dining alone' },
+      4: { chargeCode: 2, chargeKey: 'B', chargeLabel: 'Removable by asking staff', audienceCode: 1, audienceKey: 'B', audienceLabel: 'With 3 colleagues' },
+      5: { chargeCode: 3, chargeKey: 'C', chargeLabel: 'Removable by tapping', audienceCode: 0, audienceKey: 'A', audienceLabel: 'Dining alone' },
+      6: { chargeCode: 3, chargeKey: 'C', chargeLabel: 'Removable by tapping', audienceCode: 1, audienceKey: 'B', audienceLabel: 'With 3 colleagues' }
+    };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const reqForm = parseInt(urlParams.get('form'), 10);
+    const assignedFormId = (reqForm >= 1 && reqForm <= 6) ? reqForm : (Math.floor(Math.random() * 6) + 1);
+    const formMeta = FORMS_META[assignedFormId];
+    const collectorRef = (urlParams.get('ref') || 'direct').trim().toLowerCase();
+
+    // Silent Timers
+    const surveyStartTime = Date.now();
+    let scenarioEnterTime = null;
+    let scenarioReadSec = 0;
+
+    // Indian City Tier Classification (X = Tier 1 Metros, Y = Tier 2, Z = Tier 3/Other)
+    const TIER_X_CITIES = ['mumbai','bombay','delhi','new delhi','ncr','noida','gurgaon','gurugram','faridabad','ghaziabad','bengaluru','bangalore','hyderabad','chennai','madras','kolkata','calcutta','pune','ahmedabad'];
+    const TIER_Y_CITIES = ['jaipur','lucknow','kanpur','nagpur','indore','thane','bhopal','visakhapatnam','vizag','patna','vadodara','ludhiana','agra','nashik','meerut','rajkot','varanasi','srinagar','aurangabad','dhanbad','amritsar','allahabad','prayagraj','ranchi','coimbatore','jabalpur','gwalior','vijayawada','jodhpur','madurai','raipur','kota','chandigarh','guwahati','solapur','hubli','mysuru','mysore','tiruchirappalli','bareilly','aligarh','moradabad','jalandhar','bhubaneswar','salem','thiruvananthapuram','trivandrum','kochi','cochin','dehradun','surat','mangalore','mangaluru','belagavi','udaipur','jammu','gorakhpur'];
+
+    function classifyCityTier(cityStr) {
+      if (!cityStr) return 'Z';
+      const c = cityStr.trim().toLowerCase();
+      if (TIER_X_CITIES.some(x => c.includes(x))) return 'X';
+      if (TIER_Y_CITIES.some(y => c.includes(y))) return 'Y';
+      return 'Z';
+    }
+
+    const Q2_ROWS = [
+      { key: 'Q2_restaurant', label: 'Restaurant or café staff' },
+      { key: 'Q2_food_delivery', label: 'Food delivery apps (Swiggy/Zomato)' },
+      { key: 'Q2_ride_apps', label: 'Ride/auto/cab apps (Uber/Ola/Rapido)' }
+    ];
+    const Q2_COLS = ['Never', 'Rarely', 'Sometimes', 'Often', 'Did not use'];
+
+    const ISEC_CWE_OCC = [
+      'Unskilled worker / daily-wage labourer',
+      'Skilled worker / artisan / driver',
+      'Clerk / salesperson / supervisory',
+      'School teacher / junior executive',
+      'Middle or senior officer / executive',
+      'Petty trader / shop owner',
+      'Businessperson (1–9 employees)',
+      'Businessperson / industrialist (10+ employees)',
+      'Self-employed professional (Doctor, CA, Lawyer, etc.)',
+      'Farmer / agriculture / allied',
+      'Retired / Homemaker / Other'
+    ];
+    const ISEC_EDU = [
+      'No formal education / Up to Class 5',
+      'Class 6 to 9',
+      'Class 10 to 12 / Diploma / Some college',
+      'Graduate / Post-graduate (BA, BCom, BSc, MA, etc.)',
+      'Professional degree (BTech, MBA, MBBS, CA, LLB, PhD, etc.)'
+    ];
+
+    // -------------------------------------------------------------------------
+    // 3. SURVEY STATE & 7-SECTION RENDERING (Q1–Q21)
+    // -------------------------------------------------------------------------
+    let currentSection = 1;
+    const totalSections = 7;
+    const answers = { Q3: 75 };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden');
+      t.classList.add('flex');
+      setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderSectionHeader(title, desc = '') {
+      return `
+        <div class="bg-navy text-white rounded-2xl p-5 sm:p-6 shadow-sm">
+          <h2 class="font-academic text-lg sm:text-xl font-bold">${title}</h2>
+          ${desc ? `<p class="text-slate-300 text-sm mt-1 leading-relaxed">${desc}</p>` : ''}
+        </div>
+      `;
+    }
+
+    function renderRadioGroup(name, label, options, required = true, helper = '') {
+      const val = answers[name] || '';
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm" data-q="${name}">
+          <label class="block text-sm sm:text-base font-semibold text-navy mb-1">
+            ${label} ${required ? '<span class="text-rose-500">*</span>' : ''}
+          </label>
+          ${helper ? `<p class="text-xs sm:text-sm text-slate-500 mb-3">${helper}</p>` : '<div class="mb-3"></div>'}
+          <div class="space-y-2">
+            ${options.map(opt => `
+              <label class="radio-card block cursor-pointer">
+                <input type="radio" name="${name}" value="${escapeHtml(opt)}" ${val === opt ? 'checked' : ''} class="sr-only" />
+                <div class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:border-indigo-300 transition text-sm text-slate-700">
+                  <span class="w-4 h-4 rounded-full border-2 ${val === opt ? 'border-brand bg-brand' : 'border-slate-300'} shrink-0 flex items-center justify-center">
+                    ${val === opt ? '<span class="w-1.5 h-1.5 rounded-full bg-white"></span>' : ''}
+                  </span>
+                  <span>${opt}</span>
+                </div>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLikertItem(name, label, minLabel = 'Strongly disagree', maxLabel = 'Strongly agree') {
+      const val = answers[name] ? Number(answers[name]) : null;
+      return `
+        <div class="py-4 first:pt-0 last:pb-0" data-q="${name}">
+          <label class="block text-sm font-medium text-navy mb-2.5">${label} <span class="text-rose-500">*</span></label>
+          <div class="flex items-center justify-between text-[11px] font-medium text-slate-400 mb-1.5">
+            <span>1 = ${minLabel}</span>
+            <span>7 = ${maxLabel}</span>
+          </div>
+          <div class="grid grid-cols-7 gap-1.5 sm:gap-2">
+            ${[1,2,3,4,5,6,7].map(n => `
+              <label class="likert-btn cursor-pointer">
+                <input type="radio" name="${name}" value="${n}" ${val === n ? 'checked' : ''} class="sr-only" />
+                <span class="flex items-center justify-center h-10 sm:h-11 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:border-indigo-400 transition select-none">
+                  ${n}
+                </span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderScenarioVisuals() {
+      const isColleagues = formMeta.audienceCode === 1;
+      const audienceCard = isColleagues ? `
+        <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 text-xl">👥</div>
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-800">Dining With 3 Office Colleagues</div>
+            <p class="text-sm text-navy mt-0.5 leading-snug">You are dining with <strong>three colleagues from your office</strong>. You are paying the bill, and they are sitting right next to you while you pay.</p>
+          </div>
+        </div>
+      ` : `
+        <div class="rounded-2xl bg-sky-50 border border-sky-200 p-4 flex items-start gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0 text-xl">🪑</div>
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-sky-800">Dining Alone</div>
+            <p class="text-sm text-navy mt-0.5 leading-snug">You are <strong>dining alone</strong> at a quiet table. No one you know is around while you pay.</p>
+          </div>
+        </div>
+      `;
+
+      let paymentVisual = '';
+      if (formMeta.chargeCode === 1) {
+        paymentVisual = `
+          <div class="max-w-sm mx-auto bg-slate-900 rounded-3xl p-4 shadow-xl border-4 border-slate-800 text-white">
+            <div class="flex items-center justify-between text-[10px] text-slate-400 mb-2 px-1">
+              <span>PINELABS / PAYTM POS</span>
+              <span>4G · 98%</span>
+            </div>
+            <div class="bg-slate-950 rounded-2xl p-4 border border-slate-700 space-y-3">
+              <div class="text-center border-b border-slate-800 pb-2.5">
+                <div class="text-[11px] uppercase tracking-wider text-slate-400">Food Bill</div>
+                <div class="text-2xl font-extrabold text-emerald-400">₹1,200.00</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">No service charge on bill</div>
+              </div>
+              <div class="text-center space-y-2">
+                <div class="text-xs font-semibold text-white">Would you like to add a tip?</div>
+                <div class="rounded-xl bg-slate-900 border border-indigo-500/60 py-2.5 px-3 text-xs text-indigo-300 font-mono">
+                  [ Enter any amount in ₹ ]
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 mt-3 px-2">
+              <div class="h-6 rounded bg-slate-800"></div>
+              <div class="h-6 rounded bg-slate-800"></div>
+              <div class="h-6 rounded bg-emerald-600/80"></div>
+            </div>
+          </div>
+        `;
+      } else if (formMeta.chargeCode === 2) {
+        paymentVisual = `
+          <div class="max-w-sm mx-auto bg-white rounded-t-xl border border-slate-200 shadow-md p-5 font-mono text-xs text-slate-800 receipt-jagged mb-3">
+            <div class="text-center border-b border-dashed border-slate-300 pb-3 mb-3">
+              <div class="font-bold text-sm tracking-wide text-navy">THE URBAN BISTRO</div>
+              <div class="text-[10px] text-slate-500">Tax Invoice · Table #14</div>
+            </div>
+            <div class="space-y-1.5 mb-3">
+              <div class="flex justify-between"><span>Food &amp; Beverages Subtotal</span><span>₹1,200.00</span></div>
+              <div class="flex justify-between font-bold text-indigo-700 bg-indigo-50 px-1.5 py-1 rounded">
+                <span>Service Charge (10%)</span><span>₹120.00</span>
+              </div>
+            </div>
+            <div class="border-t border-dashed border-slate-300 pt-2.5 flex justify-between text-sm font-extrabold text-navy">
+              <span>TOTAL PAYABLE</span><span>₹1,320.00</span>
+            </div>
+            <div class="mt-4 p-2.5 rounded-lg bg-amber-50 border border-amber-200 font-sans text-[11px] text-amber-900 leading-snug">
+              <strong>Note:</strong> Service charge is voluntary. <strong>Please ask your server if you wish to remove it.</strong>
+            </div>
+          </div>
+        `;
+      } else {
+        paymentVisual = `
+          <div class="max-w-sm mx-auto bg-white rounded-2xl border-2 border-slate-800 shadow-lg overflow-hidden">
+            <div class="bg-slate-800 text-white px-4 py-2.5 flex items-center justify-between text-xs">
+              <span class="font-semibold">Digital Checkout</span>
+              <span class="text-emerald-400">UPI / Card</span>
+            </div>
+            <div class="p-5 space-y-3 text-sm">
+              <div class="flex justify-between text-slate-600"><span>Food Bill</span><span class="font-semibold text-navy">₹1,200</span></div>
+              <div class="flex justify-between text-indigo-700 font-semibold"><span>Service Charge (10%)</span><span>₹120</span></div>
+              <div class="border-t border-slate-200 pt-2.5 flex justify-between text-base font-extrabold text-navy">
+                <span>Total</span><span>₹1,320</span>
+              </div>
+              <div class="pt-2 space-y-2">
+                <div class="w-full py-2.5 px-4 rounded-xl bg-rose-50 border-2 border-rose-300 text-rose-700 font-bold text-center text-xs tracking-wide">
+                  ✕ Remove service charge
+                </div>
+                <p class="text-[11px] text-center text-slate-500">Tap the button on screen — <strong>you do not need to ask anyone.</strong></p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+          <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+            You have dinner at a mid-range restaurant in your city. The food and service are fine. The food bill is <strong class="text-navy">₹1,200</strong>.
+          </p>
+          ${audienceCard}
+          <div class="pt-1">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 text-center mb-3">What You See at Payment</div>
+            ${paymentVisual}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCurrentSection() {
+      if (currentSection === 3) {
+        scenarioEnterTime = Date.now();
+      } else if (scenarioEnterTime) {
+        scenarioReadSec += Math.round((Date.now() - scenarioEnterTime) / 1000);
+        scenarioEnterTime = null;
+      }
+
+      const container = document.getElementById('section-container');
+      document.getElementById('intro-card').classList.toggle('hidden', currentSection !== 1);
+      document.getElementById('step-indicator').textContent = `Section ${currentSection} of ${totalSections}`;
+      document.getElementById('progress-bar').style.width = `${(currentSection / totalSections) * 100}%`;
+      document.getElementById('btn-back').classList.toggle('hidden', currentSection === 1);
+      document.getElementById('btn-next').classList.toggle('hidden', currentSection === totalSections);
+      document.getElementById('btn-submit').classList.toggle('hidden', currentSection !== totalSections);
+      document.getElementById('validation-banner').classList.add('hidden');
+
+      let html = '';
+
+      // SECTION 1: Consent & Payment Habits (Q1–Q4)
+      if (currentSection === 1) {
+        html += renderSectionHeader('Section 1 — Consent & Payment Habits');
+        html += renderRadioGroup('Q1', 'Q1. Do you agree to participate in this academic survey?', ['Yes, I agree', 'No, I do not agree']);
+
+        html += `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <label class="block text-sm sm:text-base font-semibold text-navy mb-3">
+              Q2. In the last month, how often did you tip in these situations? <span class="text-rose-500">*</span>
+            </label>
+            <div class="hidden md:block overflow-x-auto">
+              <table class="w-full text-xs text-center border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500">
+                    <th class="text-left py-2 pr-3 font-semibold">Situation</th>
+                    ${Q2_COLS.map(c => `<th class="py-2 px-1.5 font-semibold">${c}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${Q2_ROWS.map(r => `
+                    <tr class="hover:bg-slate-50">
+                      <td class="text-left py-3 pr-3 font-medium text-slate-700">${r.label}</td>
+                      ${Q2_COLS.map(c => `
+                        <td class="py-3 px-1">
+                          <input type="radio" name="${r.key}" value="${c}" ${answers[r.key] === c ? 'checked' : ''} class="w-4 h-4 accent-brand cursor-pointer" />
+                        </td>
+                      `).join('')}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div class="md:hidden space-y-3">
+              ${Q2_ROWS.map(r => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="text-sm font-semibold text-navy mb-2">${r.label}</div>
+                  <div class="grid grid-cols-2 gap-2">
+                    ${Q2_COLS.map(c => `
+                      <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-700 cursor-pointer">
+                        <input type="radio" name="${r.key}_m" data-sync="${r.key}" value="${c}" ${answers[r.key] === c ? 'checked' : ''} class="accent-brand" />
+                        <span>${c}</span>
+                      </label>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        html += `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <label for="Q3_num" class="block text-sm sm:text-base font-semibold text-navy mb-1">
+              Q3. Roughly what percentage of your payments last month were made via UPI? <span class="text-rose-500">*</span>
+            </label>
+            <p class="text-xs text-slate-500 mb-4">Slide or enter a number from 0 to 100.</p>
+            <div class="flex items-center gap-4">
+              <input type="range" id="Q3_slider" min="0" max="100" value="${answers.Q3 ?? 75}" class="flex-1 h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" />
+              <div class="relative w-24 shrink-0">
+                <input type="number" id="Q3_num" name="Q3" min="0" max="100" value="${answers.Q3 ?? 75}" class="w-full rounded-xl border border-slate-300 px-3 py-2 pr-7 text-sm font-semibold text-navy focus:outline-none focus:ring-2 focus:ring-brand" />
+                <span class="absolute right-2.5 top-2 text-slate-400 font-semibold text-sm">%</span>
+              </div>
+            </div>
+          </div>
+        `;
+
+        html += renderRadioGroup('Q4', 'Q4. How often have you given a tip through UPI or an app in the last month?', ['Never', 'Once', '2–3 times', '4 or more times']);
+      }
+
+      // SECTION 2: Trait Gratitude Scale (GQ-6 — Full 6-Item Validated Scale)
+      else if (currentSection === 2) {
+        html += renderSectionHeader('Section 2 — General Outlook (GQ-6)', 'Please indicate how much you agree or disagree with each statement below.');
+        html += `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm divide-y divide-slate-100">
+            <div class="pb-3 text-sm sm:text-base font-bold text-navy">Q5. General Gratitude Statements</div>
+            ${renderLikertItem('Q5a', '5a. I have so much in life to be thankful for.')}
+            ${renderLikertItem('Q5b', '5b. If I had to list everything that I felt grateful for, it would be a very long list.')}
+            ${renderLikertItem('Q5c', '5c. When I look at the world, I don\'t see much to be grateful for.')}
+            ${renderLikertItem('Q5d', '5d. I am grateful to a wide variety of people.')}
+            ${renderLikertItem('Q5e', '5e. As I get older I find myself more able to appreciate the people, events, and situations that have been part of my life history.')}
+            ${renderLikertItem('Q5f', '5f. Long amounts of time can go by before I feel grateful to something or someone.')}
+          </div>
+        `;
+      }
+
+      // SECTION 3: The Dinner Scenario + Core Decision (Q6–Q7)
+      else if (currentSection === 3) {
+        html += renderSectionHeader('Section 3 — The Dinner Scenario 🍽️', 'Please imagine yourself in this exact situation before answering.');
+        html += renderScenarioVisuals();
+        if (assignedFormId >= 3) {
+          html += renderRadioGroup('Q6', 'Q6. What would you do about the ₹120 service charge?', ['Pay it', 'Remove it']);
+        }
+        html += `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <label for="Q7" class="block text-sm sm:text-base font-semibold text-navy mb-1">
+              Q7. In total, how much extra would you pay above the ₹1,200 food bill? <span class="text-rose-500">*</span>
+            </label>
+            <p class="text-xs sm:text-sm text-slate-500 mb-3">Enter 0 if you would pay nothing extra. If you kept the ₹120 service charge and paid nothing else, enter 120.</p>
+            <div class="relative max-w-xs">
+              <span class="absolute left-3.5 top-3 text-slate-500 font-semibold text-sm">₹</span>
+              <input type="number" id="Q7" name="Q7" min="0" value="${answers.Q7 ?? ''}" placeholder="e.g., 120 or 0" class="w-full rounded-xl border border-slate-300 pl-8 pr-4 py-3 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand" />
+            </div>
+          </div>
+        `;
+      }
+
+      // SECTION 4: How Would You Feel? (Q8–Q9)
+      else if (currentSection === 4) {
+        const stem = assignedFormId <= 2 ? 'Paying no tip' : assignedFormId <= 4 ? 'Asking to remove the charge' : 'Removing the charge';
+        html += renderSectionHeader('Section 4 — Perceived Discomfort & Obligation', 'Think about how you would feel in that exact moment at the restaurant.');
+        html += `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm divide-y divide-slate-100">
+            <div class="pb-3 text-sm sm:text-base font-bold text-navy">Q8. ${stem} would make me feel...</div>
+            ${renderLikertItem('Q8a', `8a. ${stem} would make me feel embarrassed.`)}
+            ${renderLikertItem('Q8b', `8b. ${stem} would make me feel awkward.`)}
+            ${renderLikertItem('Q8c', `8c. ${stem} would make me feel uncomfortable.`)}
+          </div>
+        `;
+        html += `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm divide-y divide-slate-100">
+            <div class="pb-3 text-sm sm:text-base font-bold text-navy">Q9. Obligation &amp; Expectations</div>
+            ${renderLikertItem('Q9a', '9a. How obligated do you feel to pay the extra amount?', 'Not at all', 'Very much')}
+            ${renderLikertItem('Q9b', '9b. I feel that the restaurant expects me to pay it.')}
+          </div>
+        `;
+      }
+
+      // SECTION 5: Restaurant Experience & Future Intent (Q10–Q11)
+      else if (currentSection === 5) {
+        html += renderSectionHeader('Section 5 — Restaurant Experience & Future Intent');
+        html += `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm divide-y divide-slate-100">
+            <div class="pb-3 text-sm sm:text-base font-bold text-navy">Q10. Thinking about this restaurant experience</div>
+            ${renderLikertItem('Q10a', '10a. I feel grateful to the restaurant staff.')}
+            ${renderLikertItem('Q10b', '10b. I feel thankful to the restaurant staff.')}
+            ${renderLikertItem('Q10c', '10c. I feel appreciative to the restaurant staff.')}
+            ${renderLikertItem('Q10d', '10d. The way this restaurant handles the extra payment is fair.')}
+            ${renderLikertItem('Q10e', '10e. The restaurant tried to manipulate customers in ways that I don\'t like.')}
+          </div>
+        `;
+        html += `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm divide-y divide-slate-100">
+            <div class="pb-3 text-sm sm:text-base font-bold text-navy">Q11. Future behaviour toward this restaurant</div>
+            ${renderLikertItem('Q11a', '11a. I would be willing to do business with this restaurant again.')}
+            ${renderLikertItem('Q11b', '11b. I\'m willing to say positive things about this restaurant to others.')}
+            ${renderLikertItem('Q11c', '11c. I would recommend this restaurant to someone who seeks my advice.')}
+          </div>
+        `;
+      }
+
+      // SECTION 6: Social Views & Quality Checks (Q12–Q15)
+      else if (currentSection === 6) {
+        html += renderSectionHeader('Section 6 — Social Views & Quality Checks');
+        html += `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm divide-y divide-slate-100">
+            <div class="pb-3 text-sm sm:text-base font-bold text-navy">Q12. Concern for Social Image</div>
+            ${renderLikertItem('Q12a', '12a. I care a great deal about how others perceive me in public or social settings.')}
+            ${renderLikertItem('Q12b', '12b. I try to avoid actions that might make me look stingy or awkward in front of others.')}
+            ${renderLikertItem('Q12c', '12c. Maintaining a respectable image in front of peers and colleagues is important to me.')}
+          </div>
+        `;
+        html += renderRadioGroup('Q13', 'Q13. Before today, did you know that a restaurant service charge is voluntary in India?', ['Yes', 'No', 'Not sure']);
+        html += renderRadioGroup('Q14', 'Q14. To show you are reading carefully, please select "Slightly agree" for this statement.', [
+          'Strongly disagree', 'Moderately disagree', 'Slightly disagree',
+          'Neither agree nor disagree', 'Slightly agree', 'Moderately agree', 'Strongly agree'
+        ]);
+        html += renderRadioGroup('Q15a', 'Q15a. In the scenario, how could the service charge be removed?', [
+          'There was no charge, only a tip option', 'By asking the server', 'By tapping a button', 'Don\'t remember'
+        ]);
+        html += renderRadioGroup('Q15b', 'Q15b. Were people you know present when you paid?', ['Yes', 'No', 'Don\'t remember']);
+        html += `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            ${renderLikertItem('Q15c', 'Q15c. How realistic did the restaurant situation feel?', 'Not at all realistic', 'Very realistic')}
+          </div>
+        `;
+        html += `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <label for="Q15d" class="block text-sm sm:text-base font-semibold text-navy mb-1">
+              Q15d. In a few words, what do you think this study was about? <span class="text-rose-500">*</span>
+            </label>
+            <p class="text-xs text-slate-500 mb-2.5">There are no right or wrong answers — just share what came to mind.</p>
+            <input type="text" id="Q15d" name="Q15d" value="${escapeHtml(answers.Q15d || '')}" placeholder="e.g., Restaurant tipping habits or billing fairness..." class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
+          </div>
+        `;
+      }
+
+      // SECTION 7: Demographic Profile (Q16–Q21)
+      else if (currentSection === 7) {
+        html += renderSectionHeader('Section 7 — Demographic Profile', 'Final step! These details help us analyze responses across Indian demographics.');
+        html += renderRadioGroup('Q16', 'Q16. What is your age group?', ['18–24', '25–34', '35–44', '45–54', '55+']);
+        html += renderRadioGroup('Q17', 'Q17. What is your gender?', ['Woman', 'Man', 'Other', 'Prefer not to say']);
+        html += renderRadioGroup('Q18', 'Q18. What is your occupation?', ['Student', 'Salaried', 'Self-employed', 'Homemaker', 'Retired', 'Other']);
+        html += renderRadioGroup('Q19', 'Q19. Approximate monthly household income?', ['Below ₹25,000', '₹25,000–₹50,000', '₹50,000–₹1 lakh', '₹1–2 lakh', 'Above ₹2 lakh', 'Prefer not to say']);
+        html += `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <label for="Q20" class="block text-sm sm:text-base font-semibold text-navy mb-1">
+              Q20. Which city do you currently live in? <span class="text-rose-500">*</span>
+            </label>
+            <input type="text" id="Q20" name="Q20" value="${escapeHtml(answers.Q20 || '')}" placeholder="e.g., Mumbai, Bengaluru, Lucknow, Jaipur..." class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
+          </div>
+        `;
+        html += `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+            <div>
+              <div class="text-sm sm:text-base font-semibold text-navy">Q21. Household Socio-Economic Profile (Optional)</div>
+              <p class="text-xs text-slate-500">Compact MRSI ISEC 2024 categories</p>
+            </div>
+            <div>
+              <label for="Q21_occ" class="block text-xs font-semibold text-slate-600 mb-1">Chief Wage Earner Occupation</label>
+              <select id="Q21_occ" name="Q21_occ" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand">
+                <option value="">-- Optional: Select occupation --</option>
+                ${ISEC_CWE_OCC.map(o => `<option value="${escapeHtml(o)}" ${answers.Q21_occ === o ? 'selected' : ''}>${o}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label for="Q21_edu" class="block text-xs font-semibold text-slate-600 mb-1">Highest Household Education</label>
+              <select id="Q21_edu" name="Q21_edu" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand">
+                <option value="">-- Optional: Select education --</option>
+                ${ISEC_EDU.map(o => `<option value="${escapeHtml(o)}" ${answers.Q21_edu === o ? 'selected' : ''}>${o}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+      attachInputListeners();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function attachInputListeners() {
+      const container = document.getElementById('section-container');
+
+      const slider = container.querySelector('#Q3_slider');
+      const num = container.querySelector('#Q3_num');
+      if (slider && num) {
+        slider.addEventListener('input', () => { num.value = slider.value; answers.Q3 = Number(slider.value); });
+        num.addEventListener('input', () => {
+          const v = Math.max(0, Math.min(100, Number(num.value) || 0));
+          slider.value = v;
+          answers.Q3 = v;
+        });
+      }
+
+      container.querySelectorAll('input, select').forEach(el => {
+        if (el.id === 'Q3_slider' || el.id === 'Q3_num') return;
+        el.addEventListener('change', (e) => {
+          const target = e.target;
+          const syncKey = target.getAttribute('data-sync');
+          const key = syncKey || target.name;
+          answers[key] = target.value;
+
+          if (target.type === 'radio') {
+            if (syncKey) {
+              const desk = container.querySelector(`input[name="${syncKey}"][value="${CSS.escape(target.value)}"]`);
+              if (desk) desk.checked = true;
+            }
+            const card = target.closest('[data-q]');
+            if (card && !target.closest('.likert-btn')) {
+              card.querySelectorAll('.radio-card > div > span:first-child').forEach(dot => {
+                dot.className = 'w-4 h-4 rounded-full border-2 border-slate-300 shrink-0 flex items-center justify-center';
+                dot.innerHTML = '';
+              });
+              const activeDot = target.nextElementSibling?.querySelector('span:first-child');
+              if (activeDot) {
+                activeDot.className = 'w-4 h-4 rounded-full border-2 border-brand bg-brand shrink-0 flex items-center justify-center';
+                activeDot.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-white"></span>';
+              }
+            }
+          }
+          document.getElementById('validation-banner').classList.add('hidden');
+        });
+        if (el.type === 'text' || el.type === 'number') {
+          el.addEventListener('input', (e) => { answers[e.target.name] = e.target.value; });
+        }
+      });
+    }
+
+    function validateCurrentSection() {
+      const missing = [];
+      const req = (k) => { if (answers[k] === undefined || answers[k] === '') missing.push(k); };
+
+      if (currentSection === 1) {
+        req('Q1');
+        if (answers.Q1 === 'No, I do not agree') return null;
+        Q2_ROWS.forEach(r => req(r.key));
+        req('Q3');
+        req('Q4');
+      } else if (currentSection === 2) {
+        ['Q5a','Q5b','Q5c','Q5d','Q5e','Q5f'].forEach(req);
+      } else if (currentSection === 3) {
+        if (assignedFormId >= 3) req('Q6');
+        req('Q7');
+        if (answers.Q7 !== undefined && answers.Q7 !== '' && Number(answers.Q7) < 0) return 'Please enter 0 or a positive amount in ₹.';
+      } else if (currentSection === 4) {
+        ['Q8a','Q8b','Q8c','Q9a','Q9b'].forEach(req);
+      } else if (currentSection === 5) {
+        ['Q10a','Q10b','Q10c','Q10d','Q10e','Q11a','Q11b','Q11c'].forEach(req);
+      } else if (currentSection === 6) {
+        ['Q12a','Q12b','Q12c','Q13','Q14','Q15a','Q15b','Q15c','Q15d'].forEach(req);
+        if (answers.Q15d && answers.Q15d.trim().length === 0) missing.push('Q15d');
+      } else if (currentSection === 7) {
+        ['Q16','Q17','Q18','Q19','Q20'].forEach(req);
+        if (answers.Q20 && answers.Q20.trim().length === 0) missing.push('Q20');
+      }
+      return missing.length ? 'Please answer all required questions marked with * before continuing.' : null;
+    }
+
+    document.getElementById('btn-next').addEventListener('click', () => {
+      const err = validateCurrentSection();
+      if (err) {
+        document.getElementById('validation-msg').textContent = err;
+        document.getElementById('validation-banner').classList.remove('hidden');
+        return;
+      }
+      if (currentSection === 1 && answers.Q1 === 'No, I do not agree') {
+        document.getElementById('survey-form').classList.add('hidden');
+        document.getElementById('intro-card').classList.add('hidden');
+        document.getElementById('decline-screen').classList.remove('hidden');
+        return;
+      }
+      currentSection++;
+      renderCurrentSection();
+    });
+
+    document.getElementById('btn-back').addEventListener('click', () => {
+      if (currentSection > 1) { currentSection--; renderCurrentSection(); }
+    });
+
+    // Submit Survey
+    document.getElementById('survey-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = validateCurrentSection();
+      if (err) {
+        document.getElementById('validation-msg').textContent = err;
+        document.getElementById('validation-banner').classList.remove('hidden');
+        return;
+      }
+
+      const btn = document.getElementById('btn-submit');
+      btn.disabled = true;
+      document.getElementById('submit-text').textContent = 'Submitting...';
+
+      const totalTimeSec = Math.max(1, Math.round((Date.now() - surveyStartTime) / 1000));
+      const refCode = 'G4-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+      const payload = {
+        refCode,
+        collectorRef,
+        formId: assignedFormId,
+        chargeFormat: formMeta.chargeLabel,
+        chargeCode: formMeta.chargeCode,
+        audience: formMeta.audienceLabel,
+        audienceCode: formMeta.audienceCode,
+        totalTimeSec,
+        scenarioReadSec,
+        submittedAtMs: Date.now(),
+        submittedAtISO: new Date().toISOString(),
+        isDemo: false,
+        ...answers,
+        Q3: Number(answers.Q3),
+        Q7: Number(answers.Q7),
+        Q15d: (answers.Q15d || '').trim(),
+        Q20: (answers.Q20 || '').trim(),
+        cityTier: classifyCityTier(answers.Q20),
+        Q21_occ: answers.Q21_occ || 'Not specified',
+        Q21_edu: answers.Q21_edu || 'Not specified'
+      };
+
+      ['Q5a','Q5b','Q5c','Q5d','Q5e','Q5f','Q8a','Q8b','Q8c','Q9a','Q9b','Q10a','Q10b','Q10c','Q10d','Q10e','Q11a','Q11b','Q11c','Q12a','Q12b','Q12c','Q15c'].forEach(k => {
+        if (payload[k] !== undefined) payload[k] = Number(payload[k]);
+      });
+
+      try {
+        if (getActiveSheetUrl()) {
+          await saveToGoogleSheet(payload);
+          allResponses.unshift({ id: refCode, ...payload });
+        } else if (db && currentUser) {
+          const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'survey_responses');
+          await addDoc(colRef, { ...payload, createdAt: serverTimestamp() });
+        } else {
+          allResponses.unshift({ id: refCode, ...payload });
+          localStorage.setItem('g4_local_responses', JSON.stringify(allResponses));
+        }
+        document.getElementById('ref-id-badge').textContent = refCode;
+        document.getElementById('survey-form').classList.add('hidden');
+        document.getElementById('intro-card').classList.add('hidden');
+        document.getElementById('thankyou-screen').classList.remove('hidden');
+        document.getElementById('progress-bar').style.width = '100%';
+        document.getElementById('step-indicator').textContent = 'Completed';
+      } catch (saveErr) {
+        console.error('Submit error:', saveErr);
+        document.getElementById('validation-msg').textContent = 'Could not save response. Please try again.';
+        document.getElementById('validation-banner').classList.remove('hidden');
+        btn.disabled = false;
+        document.getElementById('submit-text').textContent = 'Submit Survey';
+      }
+    });
+
+    // -------------------------------------------------------------------------
+    // 4. ANOVA / MANCOVA COMPUTED VARIABLES & SPEEDER LOGIC
+    // -------------------------------------------------------------------------
+    function getMedianTime(list) {
+      const times = list.map(r => Number(r.totalTimeSec)).filter(v => v > 0).sort((a,b) => a - b);
+      if (!times.length) return 0;
+      const mid = Math.floor(times.length / 2);
+      return times.length % 2 ? times[mid] : Math.round((times[mid - 1] + times[mid]) / 2);
+    }
+
+    function avg(arr) {
+      const nums = arr.map(Number).filter(v => !isNaN(v));
+      return nums.length ? +(nums.reduce((a,b) => a+b, 0) / nums.length).toFixed(2) : null;
+    }
+
+    function enrichRow(r, medianTime) {
+      const q5cRev = r.Q5c ? (8 - Number(r.Q5c)) : null;
+      const q5fRev = r.Q5f ? (8 - Number(r.Q5f)) : null;
+      const traitGrat = avg([r.Q5a, r.Q5b, q5cRev, r.Q5d, r.Q5e, q5fRev]);
+      const embarMean = avg([r.Q8a, r.Q8b, r.Q8c]);
+      const obligMean = avg([r.Q9a, r.Q9b]);
+      const stateGrat = avg([r.Q10a, r.Q10b, r.Q10c]);
+      const womMean = avg([r.Q11b, r.Q11c]);
+      const faceMean = avg([r.Q12a, r.Q12b, r.Q12c]);
+
+      const passedAttn = r.Q14 === 'Slightly agree';
+      const expFormat = Number(r.chargeCode) === 1 ? 'There was no charge, only a tip option'
+        : Number(r.chargeCode) === 2 ? 'By asking the server' : 'By tapping a button';
+      const expAud = Number(r.audienceCode) === 1 ? 'Yes' : 'No';
+      const passedManipFormat = r.Q15a === expFormat;
+      const passedManipAud = r.Q15b === expAud;
+      const speederThreshold = medianTime > 0 ? (medianTime / 3) : 0;
+      const isSpeeder = medianTime >= 30 && Number(r.totalTimeSec || 0) < speederThreshold;
+      const validClean = passedAttn && passedManipFormat && passedManipAud && !isSpeeder;
+
+      const chargeKeptBin = Number(r.formId) >= 3 ? (r.Q6 === 'Pay it' ? 1 : 0) : '';
+
+      return {
+        ...r,
+        formId: Number(r.formId),
+        chargeCode: Number(r.chargeCode),
+        audienceCode: Number(r.audienceCode),
+        cityTier: r.cityTier || classifyCityTier(r.Q20),
+        q5cRev, q5fRev, traitGrat, embarMean, obligMean, stateGrat, womMean, faceMean,
+        passedAttn, passedManipFormat, passedManipAud, isSpeeder, validClean, chargeKeptBin
+      };
+    }
+
+    function buildExportRows(enrichedList) {
+      return enrichedList.map(r => ({
+        Response_ID: r.refCode || r.id || '',
+        Timestamp: r.submittedAtISO || '',
+        Collector_Ref: r.collectorRef || 'direct',
+        Form_ID: r.formId,
+        Charge_Format: r.chargeFormat,
+        Charge_Format_Code: r.chargeCode,
+        Audience: r.audience,
+        Audience_Code: r.audienceCode,
+        Total_Time_Sec: r.totalTimeSec || 0,
+        Scenario_Read_Sec: r.scenarioReadSec || 0,
+        Speeder_Flag: r.isSpeeder ? 1 : 0,
+        Passed_Attention: r.passedAttn ? 1 : 0,
+        Passed_Manip_Format: r.passedManipFormat ? 1 : 0,
+        Passed_Manip_Audience: r.passedManipAud ? 1 : 0,
+        Valid_Clean_Row: r.validClean ? 1 : 0,
+        Charge_Kept_Bin: r.chargeKeptBin,
+        Extra_Amount_INR: Number(r.Q7 || 0),
+        Trait_Gratitude_GQ6_Mean: r.traitGrat,
+        Embarrassment_Mean: r.embarMean,
+        Obligation_Mean: r.obligMean,
+        State_Gratitude_Mean: r.stateGrat,
+        Fairness_Score: r.Q10d,
+        Manipulative_Intent: r.Q10e,
+        Return_Intention: r.Q11a,
+        WOM_Mean: r.womMean,
+        Concern_For_Face_Mean: r.faceMean,
+        City_Tier: r.cityTier,
+        Q1_Consent: r.Q1,
+        Q2_Restaurant: r.Q2_restaurant, Q2_FoodDelivery: r.Q2_food_delivery, Q2_RideApps: r.Q2_ride_apps,
+        Q3_UPI_Pct: r.Q3, Q4_UPI_Tip_Freq: r.Q4,
+        Q5a: r.Q5a, Q5b: r.Q5b, Q5c_Raw: r.Q5c, Q5c_Rev: r.q5cRev, Q5d: r.Q5d, Q5e: r.Q5e, Q5f_Raw: r.Q5f, Q5f_Rev: r.q5fRev,
+        Q6_ServiceCharge_Decision: r.Q6 || 'N/A',
+        Q7_Extra_INR: r.Q7,
+        Q8a_Embarrassed: r.Q8a, Q8b_Awkward: r.Q8b, Q8c_Uncomfortable: r.Q8c,
+        Q9a_Obligated: r.Q9a, Q9b_Expected: r.Q9b,
+        Q10a_Grateful: r.Q10a, Q10b_Thankful: r.Q10b, Q10c_Appreciative: r.Q10c, Q10d_Fair: r.Q10d, Q10e_Manipulative: r.Q10e,
+        Q11a_Return: r.Q11a, Q11b_PosWOM: r.Q11b, Q11c_Recommend: r.Q11c,
+        Q12a_Face1: r.Q12a, Q12b_Face2: r.Q12b, Q12c_Face3: r.Q12c,
+        Q13_Knew_Voluntary: r.Q13, Q14_Attention: r.Q14,
+        Q15a_ManipFormat: r.Q15a, Q15b_ManipAudience: r.Q15b, Q15c_Realism: r.Q15c, Q15d_Suspicion: r.Q15d || '',
+        Q16_Age: r.Q16, Q17_Gender: r.Q17, Q18_Occupation: r.Q18, Q19_Income: r.Q19,
+        Q20_City: r.Q20, Q21_CWE_Occupation: r.Q21_occ, Q21_Household_Edu: r.Q21_edu
+      }));
+    }
+
+    function downloadExcel(list, filename) {
+      if (!list.length) return showToast('No responses to export.');
+      const ws = XLSX.utils.json_to_sheet(buildExportRows(list));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'ANOVA_Data');
+      XLSX.writeFile(wb, filename);
+      showToast('Excel (.xlsx) downloaded!');
+    }
+
+    function downloadCSV(list, filename) {
+      if (!list.length) return showToast('No responses to export.');
+      const ws = XLSX.utils.json_to_sheet(buildExportRows(list));
+      const csv = XLSX.utils.sheet_to_csv(ws);
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+      showToast('ANOVA CSV downloaded!');
+    }
+
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Copied to clipboard!');
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. RESEARCHER DASHBOARD RENDERING (4 TABS)
+    // -------------------------------------------------------------------------
+    let chartInstances = [];
+
+    function getEnrichedAll() {
+      const med = getMedianTime(allResponses);
+      return { med, rows: allResponses.map(r => enrichRow(r, med)) };
+    }
+
+    function renderDashboard() {
+      const { med, rows } = getEnrichedAll();
+      const total = rows.length;
+      const cleanRows = rows.filter(r => r.validClean);
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-clean').textContent = cleanRows.length;
+      document.getElementById('kpi-median').textContent = med ? `${med}s` : '0s';
+      document.getElementById('kpi-attn').textContent = total ? `${Math.round((rows.filter(r => r.passedAttn).length / total) * 100)}%` : '0%';
+      document.getElementById('kpi-manip').textContent = total ? `${Math.round((rows.filter(r => r.passedManipFormat && r.passedManipAud).length / total) * 100)}%` : '0%';
+
+      const base = window.location.origin + window.location.pathname;
+
+      const members = ['member1','member2','member3','member4','member5','member6'];
+      document.getElementById('member-tracker-grid').innerHTML = members.map((m, i) => {
+        const mRows = rows.filter(r => (r.collectorRef || '').toLowerCase() === m);
+        const pct = Math.min(100, Math.round((mRows.length / 50) * 100));
+        const link = `${base}?ref=${m}`;
+        return `
+          <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/70 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-navy">Member ${i + 1} <span class="text-xs font-normal text-slate-400">(?ref=${m})</span></span>
+              <span class="text-xs font-bold ${mRows.length >= 50 ? 'text-emerald-600' : 'text-brand'}">${mRows.length} / 50</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full ${mRows.length >= 50 ? 'bg-emerald-500' : 'bg-brand'} rounded-full transition-all" style="width:${pct}%"></div>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <button type="button" data-copy="${escapeHtml(link)}" class="copy-btn flex-1 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-brand transition">
+                Copy Link
+              </button>
+              <button type="button" data-export-member="${m}" class="export-member-btn flex-1 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition">
+                ⬇ Excel
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.copy-btn').forEach(b => b.addEventListener('click', () => copyText(b.dataset.copy)));
+      document.querySelectorAll('.export-member-btn').forEach(b => b.addEventListener('click', () => {
+        const m = b.dataset.exportMember;
+        const mRows = getEnrichedAll().rows.filter(r => (r.collectorRef || '').toLowerCase() === m);
+        downloadExcel(mRows, `Group4_${m}_Responses.xlsx`);
+      }));
+
+      const cellCount = (id) => rows.filter(r => Number(r.formId) === id).length;
+      const cellBadge = (id) => {
+        const cnt = cellCount(id);
+        const cls = cnt >= 50 ? 'bg-emerald-50 text-emerald-700' : cnt >= 30 ? 'bg-indigo-50 text-brand' : 'bg-amber-50 text-amber-700';
+        return `
+          <div class="flex items-center justify-between gap-2">
+            <span>Form ${id}: <strong class="px-2 py-0.5 rounded-full text-xs ${cls}">${cnt}</strong></span>
+            <a href="${base}?form=${id}" target="_blank" class="text-[11px] text-brand hover:underline">Test ↗</a>
+          </div>
+        `;
+      };
+      document.getElementById('cell-balance-body').innerHTML = `
+        <tr><td class="py-3 px-3 font-semibold text-navy">1. Voluntary Tip</td><td class="py-3 px-3">${cellBadge(1)}</td><td class="py-3 px-3">${cellBadge(2)}</td><td class="py-3 px-3 font-bold">${cellCount(1)+cellCount(2)}</td></tr>
+        <tr><td class="py-3 px-3 font-semibold text-navy">2. Ask Staff to Remove</td><td class="py-3 px-3">${cellBadge(3)}</td><td class="py-3 px-3">${cellBadge(4)}</td><td class="py-3 px-3 font-bold">${cellCount(3)+cellCount(4)}</td></tr>
+        <tr><td class="py-3 px-3 font-semibold text-navy">3. Tap Screen to Remove</td><td class="py-3 px-3">${cellBadge(5)}</td><td class="py-3 px-3">${cellBadge(6)}</td><td class="py-3 px-3 font-bold">${cellCount(5)+cellCount(6)}</td></tr>
+      `;
+
+      renderAnalyticsCharts(rows);
+      renderDataTable(rows);
+    }
+
+    function renderAnalyticsCharts(rows) {
+      chartInstances.forEach(c => c.destroy());
+      chartInstances = [];
+      const grid = document.getElementById('charts-grid');
+      const empty = document.getElementById('analytics-empty');
+      const anovaCard = document.getElementById('anova-summary-card');
+      grid.innerHTML = '';
+
+      if (!rows.length) {
+        empty.classList.remove('hidden');
+        anovaCard.classList.add('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      anovaCard.classList.remove('hidden');
+
+      const condLabels = {
+        1: 'F1 · Voluntary Tip · Alone',
+        2: 'F2 · Voluntary Tip · Colleagues',
+        3: 'F3 · Ask Staff · Alone',
+        4: 'F4 · Ask Staff · Colleagues',
+        5: 'F5 · Tap Screen · Alone',
+        6: 'F6 · Tap Screen · Colleagues'
+      };
+      document.getElementById('anova-summary-body').innerHTML = [1,2,3,4,5,6].map(id => {
+        const sub = rows.filter(r => Number(r.formId) === id);
+        const n = sub.length;
+        const keptStr = id < 3 ? '—' : (n ? `${Math.round((sub.filter(r => r.Q6 === 'Pay it').length / n) * 100)}%` : '—');
+        const extraAvg = n ? `₹${Math.round(sub.reduce((s, r) => s + Number(r.Q7 || 0), 0) / n)}` : '—';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-semibold text-navy">${condLabels[id]}</td>
+            <td class="py-2.5 px-3 text-center font-bold">${n}</td>
+            <td class="py-2.5 px-3 text-center">${keptStr}</td>
+            <td class="py-2.5 px-3 text-center font-semibold text-brand">${extraAvg}</td>
+            <td class="py-2.5 px-3 text-center">${avg(sub.map(r => r.embarMean)) ?? '—'}</td>
+            <td class="py-2.5 px-3 text-center">${avg(sub.map(r => r.stateGrat)) ?? '—'}</td>
+            <td class="py-2.5 px-3 text-center">${avg(sub.map(r => r.Q10d)) ?? '—'}</td>
+            <td class="py-2.5 px-3 text-center">${avg(sub.map(r => r.Q11a)) ?? '—'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const makeCard = (title, full = false) => {
+        const div = document.createElement('div');
+        div.className = `bg-white rounded-2xl border border-slate-200 p-5 shadow-sm ${full ? 'lg:col-span-2' : ''}`;
+        div.innerHTML = `<h4 class="text-sm font-bold text-navy mb-3">${title}</h4><div class="h-60 relative"><canvas></canvas></div>`;
+        grid.appendChild(div);
+        return div.querySelector('canvas');
+      };
+
+      const avgByForm = [1,2,3,4,5,6].map(id => {
+        const sub = rows.filter(r => Number(r.formId) === id);
+        return sub.length ? Math.round(sub.reduce((s, r) => s + Number(r.Q7 || 0), 0) / sub.length) : 0;
+      });
+      chartInstances.push(new Chart(makeCard('Average Extra Amount Paid (₹) Across All 6 Conditions'), {
+        type: 'bar',
+        data: {
+          labels: ['F1: Tip·Alone','F2: Tip·Coll.','F3: Ask·Alone','F4: Ask·Coll.','F5: Tap·Alone','F6: Tap·Coll.'],
+          datasets: [{ label: 'Avg Extra (₹)', data: avgByForm, backgroundColor: ['#6366F1','#3730A3','#F59E0B','#D97706','#14B8A6','#0D9488'], borderRadius: 6 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+      }));
+
+      const pctKept = [3,4,5,6].map(id => {
+        const sub = rows.filter(r => Number(r.formId) === id);
+        return sub.length ? Math.round((sub.filter(r => r.Q6 === 'Pay it').length / sub.length) * 100) : 0;
+      });
+      chartInstances.push(new Chart(makeCard('% Keeping Service Charge (Forms 3–6: Ask Staff vs. Tap Screen)'), {
+        type: 'bar',
+        data: {
+          labels: ['Ask·Alone (F3)','Ask·Colleagues (F4)','Tap·Alone (F5)','Tap·Colleagues (F6)'],
+          datasets: [
+            { label: '% Kept (Paid)', data: pctKept, backgroundColor: '#3730A3', borderRadius: 6 },
+            { label: '% Removed', data: pctKept.map(v => 100 - v), backgroundColor: '#CBD5E1', borderRadius: 6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true, max: 100 } } }
+      }));
+
+      const byFmt = (code, key) => avg(rows.filter(r => Number(r.chargeCode) === code).map(r => r[key])) || 0;
+      chartInstances.push(new Chart(makeCard('Mean Embarrassment, State Gratitude, Fairness & Return Intention by Charge Format', true), {
+        type: 'bar',
+        data: {
+          labels: ['Embarrassment (Q8)', 'State Gratitude (Q10a-c)', 'Perceived Fairness (Q10d)', 'Return Intention (Q11a)'],
+          datasets: [
+            { label: 'Voluntary Tip', data: [byFmt(1,'embarMean'), byFmt(1,'stateGrat'), byFmt(1,'Q10d'), byFmt(1,'Q11a')], backgroundColor: '#0D9488', borderRadius: 4 },
+            { label: 'Ask Staff', data: [byFmt(2,'embarMean'), byFmt(2,'stateGrat'), byFmt(2,'Q10d'), byFmt(2,'Q11a')], backgroundColor: '#F59E0B', borderRadius: 4 },
+            { label: 'Tap Screen', data: [byFmt(3,'embarMean'), byFmt(3,'stateGrat'), byFmt(3,'Q10d'), byFmt(3,'Q11a')], backgroundColor: '#3730A3', borderRadius: 4 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 7 } } }
+      }));
+
+      const COLORS = ['#3730A3','#0D9488','#F59E0B','#EF4444','#8B5CF6','#06B6D4','#64748B'];
+      const addDonut = (title, key) => {
+        const counts = {};
+        rows.forEach(r => { const v = r[key] || 'Other'; counts[v] = (counts[v] || 0) + 1; });
+        chartInstances.push(new Chart(makeCard(title), {
+          type: 'doughnut',
+          data: { labels: Object.keys(counts), datasets: [{ data: Object.values(counts), backgroundColor: COLORS }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } } }
+        }));
+      };
+      addDonut('Q13. Knew Service Charge Is Voluntary in India', 'Q13');
+      addDonut('Q16. Age Group', 'Q16');
+      addDonut('Q17. Gender', 'Q17');
+      addDonut('Q20. Indian City Tier (X / Y / Z)', 'cityTier');
+    }
+
+    function renderDataTable(rows) {
+      const cleanOnly = document.getElementById('filter-clean-only').checked;
+      const list = cleanOnly ? rows.filter(r => r.validClean) : rows;
+      document.getElementById('table-row-count').textContent = `${list.length} rows`;
+
+      const tbody = document.getElementById('data-table-body');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="11" class="py-8 text-center text-slate-400">No matching responses.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-medium">${escapeHtml(r.collectorRef || 'direct')}${r.isDemo ? ' <span class="text-[10px] text-amber-600">(demo)</span>' : ''}</td>
+          <td class="py-2.5 px-3 font-bold">F${r.formId}</td>
+          <td class="py-2.5 px-3">${r.chargeCode === 1 ? 'Tip' : r.chargeCode === 2 ? 'Ask' : 'Tap'} · ${r.audienceCode ? 'Coll' : 'Alone'}</td>
+          <td class="py-2.5 px-3">${r.Q6 || '—'}</td>
+          <td class="py-2.5 px-3 font-semibold">₹${r.Q7}</td>
+          <td class="py-2.5 px-3">${r.embarMean ?? '—'}</td>
+          <td class="py-2.5 px-3">${r.stateGrat ?? '—'}</td>
+          <td class="py-2.5 px-3">${r.Q11a ?? '—'}</td>
+          <td class="py-2.5 px-3">${escapeHtml(r.Q20)} (${r.cityTier})</td>
+          <td class="py-2.5 px-3">${r.totalTimeSec || 0}s</td>
+          <td class="py-2.5 px-3">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.validClean ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
+              ${r.validClean ? 'Yes' : 'No'}
+            </span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function seedDemoData() {
+      const cities = ['Mumbai','Bengaluru','Lucknow','Jaipur','Delhi','Pune','Indore','Varanasi','Chennai','Hyderabad','Bhopal','Kochi'];
+      const ages = ['18–24','25–34','25–34','35–44','18–24','45–54'];
+      const genders = ['Woman','Man','Man','Woman','Man','Woman'];
+      const incomes = ['₹50,000–₹1 lakh','₹1–2 lakh','Above ₹2 lakh','₹25,000–₹50,000'];
+
+      for (let i = 0; i < 12; i++) {
+        const fId = (i % 6) + 1;
+        const m = FORMS_META[fId];
+        const kept = fId >= 3 ? (fId === 4 ? 'Pay it' : (fId === 5 ? 'Remove it' : (i % 2 === 0 ? 'Pay it' : 'Remove it'))) : '';
+        const extra = fId <= 2 ? (m.audienceCode ? 100 : 50) : (kept === 'Pay it' ? 120 : 0);
+        const embBase = fId === 4 ? 6 : fId === 3 ? 5 : fId === 2 ? 4 : 2;
+        const gratBase = fId <= 2 ? 6 : fId === 3 || fId === 4 ? 3 : 4;
+
+        const demoRow = {
+          refCode: 'DEMO-' + String(i + 1).padStart(2, '0'),
+          collectorRef: `member${(i % 6) + 1}`,
+          formId: fId, chargeFormat: m.chargeLabel, chargeCode: m.chargeCode,
+          audience: m.audienceLabel, audienceCode: m.audienceCode,
+          totalTimeSec: 190 + Math.floor(Math.random() * 140),
+          scenarioReadSec: 20 + Math.floor(Math.random() * 25),
+          submittedAtMs: Date.now() - (i * 60000),
+          submittedAtISO: new Date(Date.now() - (i * 60000)).toISOString(),
+          isDemo: true,
+          Q1: 'Yes, I agree',
+          Q2_restaurant: 'Sometimes', Q2_food_delivery: 'Rarely', Q2_ride_apps: 'Never',
+          Q3: 80, Q4: '2–3 times',
+          Q5a: 6, Q5b: 5, Q5c: 2, Q5d: 6, Q5e: 5, Q5f: 2,
+          Q6: kept, Q7: extra,
+          Q8a: embBase, Q8b: Math.min(7, embBase + 1), Q8c: embBase,
+          Q9a: fId >= 3 ? 5 : 3, Q9b: fId >= 3 ? 6 : 3,
+          Q10a: gratBase, Q10b: gratBase, Q10c: gratBase,
+          Q10d: fId <= 2 ? 6 : fId >= 5 ? 5 : 3,
+          Q10e: fId === 3 || fId === 4 ? 5 : 2,
+          Q11a: fId <= 2 ? 6 : fId >= 5 ? 5 : 4,
+          Q11b: fId <= 2 ? 6 : 4, Q11c: fId <= 2 ? 6 : 4,
+          Q12a: 5, Q12b: 5, Q12c: 6,
+          Q13: i % 3 === 0 ? 'No' : 'Yes',
+          Q14: 'Slightly agree',
+          Q15a: m.chargeCode === 1 ? 'There was no charge, only a tip option' : m.chargeCode === 2 ? 'By asking the server' : 'By tapping a button',
+          Q15b: m.audienceCode === 1 ? 'Yes' : 'No',
+          Q15c: 6,
+          Q15d: 'Restaurant tipping and service charge behaviour',
+          Q16: ages[i % ages.length], Q17: genders[i % genders.length], Q18: 'Salaried',
+          Q19: incomes[i % incomes.length], Q20: cities[i], cityTier: classifyCityTier(cities[i]),
+          Q21_occ: 'Middle or senior officer / executive', Q21_edu: 'Professional degree (BTech, MBA, MBBS, CA, LLB, PhD, etc.)'
+        };
+
+        if (db && currentUser && !getActiveSheetUrl()) {
+          const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'survey_responses');
+          await addDoc(colRef, { ...demoRow, createdAt: serverTimestamp() });
+        } else {
+          allResponses.unshift({ id: 'demo-' + Date.now() + '-' + i, ...demoRow });
+        }
+      }
+      if (!db || getActiveSheetUrl()) {
+        if (!getActiveSheetUrl()) localStorage.setItem('g4_local_responses', JSON.stringify(allResponses));
+        renderDashboard();
+      }
+      showToast('12 demo responses added!');
+    }
+
+    async function clearDemoData() {
+      const demos = allResponses.filter(r => r.isDemo);
+      if (!demos.length) return showToast('No demo responses found.');
+      if (db && currentUser && !getActiveSheetUrl()) {
+        for (const d of demos) {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'survey_responses', d.id));
+        }
+      } else {
+        allResponses = allResponses.filter(r => !r.isDemo);
+        if (!getActiveSheetUrl()) localStorage.setItem('g4_local_responses', JSON.stringify(allResponses));
+        renderDashboard();
+      }
+      showToast('Demo data cleared!');
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. DASHBOARD CONTROLS & MODAL EVENTS
+    // -------------------------------------------------------------------------
+    const modal = document.getElementById('passcode-modal');
+    document.getElementById('open-dash-link').addEventListener('click', () => {
+      document.getElementById('passcode-input').value = '';
+      document.getElementById('passcode-error').classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('passcode-input').focus();
+    });
+    document.getElementById('passcode-cancel').addEventListener('click', () => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+    function unlockDash() {
+      if (document.getElementById('passcode-input').value.trim().toLowerCase() === 'group4') {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.getElementById('survey-header').classList.add('hidden');
+        document.getElementById('survey-view').classList.add('hidden');
+        document.getElementById('dashboard-view').classList.remove('hidden');
+        renderDashboard();
+      } else {
+        document.getElementById('passcode-error').classList.remove('hidden');
+      }
+    }
+    document.getElementById('passcode-submit').addEventListener('click', unlockDash);
+    document.getElementById('passcode-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') unlockDash(); });
+
+    document.getElementById('btn-exit-dash').addEventListener('click', () => {
+      document.getElementById('dashboard-view').classList.add('hidden');
+      document.getElementById('survey-header').classList.remove('hidden');
+      document.getElementById('survey-view').classList.remove('hidden');
+    });
+
+    document.querySelectorAll('.dash-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.dash-tab').forEach(b => {
+          b.classList.remove('border-brand', 'text-brand');
+          b.classList.add('border-transparent', 'text-slate-500');
+        });
+        btn.classList.add('border-brand', 'text-brand');
+        btn.classList.remove('border-transparent', 'text-slate-500');
+        const t = btn.dataset.tab;
+        ['overview','analytics','data','hosting'].forEach(id => document.getElementById('tab-' + id).classList.toggle('hidden', id !== t));
+      });
+    });
+
+    document.getElementById('btn-refresh-cloud').addEventListener('click', async () => {
+      if (getActiveSheetUrl()) {
+        await syncFromGoogleSheet(true);
+      } else {
+        renderDashboard();
+        showToast('Dashboard refreshed!');
+      }
+    });
+
+    document.getElementById('btn-copy-apps-script').addEventListener('click', () => copyText(APPS_SCRIPT_TEMPLATE));
+    document.getElementById('btn-save-sheet-url').addEventListener('click', async () => {
+      const val = document.getElementById('sheet-url-input').value.trim();
+      localStorage.setItem('g4_sheet_url', val);
+      updateBackendBadge();
+      if (val) {
+        await syncFromGoogleSheet(true);
+      } else {
+        showToast('Google Sheets URL cleared.');
+      }
+    });
+
+    document.getElementById('btn-copy-master').addEventListener('click', () => copyText(window.location.origin + window.location.pathname));
+    document.getElementById('filter-clean-only').addEventListener('change', () => renderDataTable(getEnrichedAll().rows));
+    document.getElementById('btn-seed-demo').addEventListener('click', seedDemoData);
+    document.getElementById('btn-clear-demo').addEventListener('click', clearDemoData);
+
+    const exportMasterXlsx = () => {
+      const { rows } = getEnrichedAll();
+      const list = document.getElementById('filter-clean-only').checked ? rows.filter(r => r.validClean) : rows;
+      downloadExcel(list, `Group4_Master_ANOVA_${new Date().toISOString().slice(0,10)}.xlsx`);
+    };
+    const exportMasterCsv = () => {
+      const { rows } = getEnrichedAll();
+      const list = document.getElementById('filter-clean-only').checked ? rows.filter(r => r.validClean) : rows;
+      downloadCSV(list, `Group4_Master_ANOVA_${new Date().toISOString().slice(0,10)}.csv`);
+    };
+    document.getElementById('btn-top-xlsx').addEventListener('click', exportMasterXlsx);
+    document.getElementById('btn-tab-xlsx').addEventListener('click', exportMasterXlsx);
+    document.getElementById('btn-top-csv').addEventListener('click', exportMasterCsv);
+    document.getElementById('btn-tab-csv').addEventListener('click', exportMasterCsv);
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', async () => {
+      document.getElementById('apps-script-code').textContent = APPS_SCRIPT_TEMPLATE;
+      document.getElementById('sheet-url-input').value = getActiveSheetUrl();
+      renderCurrentSection();
+      await initBackend();
+      if (urlParams.get('admin') === 'true') {
+        document.getElementById('open-dash-link').click();
+      }
+    });
+  </script>
+</body>
+</html>
