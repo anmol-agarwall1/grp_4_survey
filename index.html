@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Consumer Dining &amp; Payment Study — Group 4 Marketing Research</title>
+  <title>Marketing Research Survey</title>
 
   <!-- Google Fonts: Source Serif 4 (Academic Headings) & Inter (Clean UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1433,7 +1433,7 @@ function doGet() {
 
       const base = window.location.origin + window.location.pathname;
 
-      const members = ['member1','member2','member3','member4','member5','member6'];
+      const members = ['Lokesh','Anmol','Mohit','Sneha','Ujjwal','Vinay'];
       document.getElementById('member-tracker-grid').innerHTML = members.map((m, i) => {
         const mRows = rows.filter(r => (r.collectorRef || '').toLowerCase() === m);
         const pct = Math.min(100, Math.round((mRows.length / 50) * 100));
