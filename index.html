@@ -1063,7 +1063,7 @@ function doGet() {
             ${renderLikertItem('Q15c', 'Q15c. How realistic did the restaurant situation feel?', 'Not at all realistic', 'Very realistic')}
           </div>
         `;
-      <!--  html += `
+      html += `
           <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
             <label for="Q15d" class="block text-sm sm:text-base font-semibold text-navy mb-1">
               Q15d. In a few words, what do you think this study was about? <span class="text-rose-500">*</span>
@@ -1071,7 +1071,7 @@ function doGet() {
             <p class="text-xs text-slate-500 mb-2.5">There are no right or wrong answers — just share what came to mind.</p>
             <input type="text" id="Q15d" name="Q15d" value="${escapeHtml(answers.Q15d || '')}" placeholder="e.g., Restaurant tipping habits or billing fairness..." class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
           </div>
-        `; -->
+        `;
       }
 
       // SECTION 7: Demographic Profile (Q16–Q21)
@@ -1081,15 +1081,14 @@ function doGet() {
         html += renderRadioGroup('Q17', 'Q17. What is your gender?', ['Woman', 'Man', 'Other', 'Prefer not to say']);
         html += renderRadioGroup('Q18', 'Q18. What is your occupation?', ['Student', 'Salaried', 'Self-employed', 'Homemaker', 'Retired', 'Other']);
         html += renderRadioGroup('Q19', 'Q19. Approximate monthly household income?', ['Below ₹25,000', '₹25,000–₹50,000', '₹50,000–₹1 lakh', '₹1–2 lakh', 'Above ₹2 lakh', 'Prefer not to say']);
-        <!--
-          html += `
+        html += `
           <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
             <label for="Q20" class="block text-sm sm:text-base font-semibold text-navy mb-1">
               Q20. Which city do you currently live in? <span class="text-rose-500">*</span>
             </label>
             <input type="text" id="Q20" name="Q20" value="${escapeHtml(answers.Q20 || '')}" placeholder="e.g., Mumbai, Bengaluru, Lucknow, Jaipur..." class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
           </div>
-        `; -->
+        `;
         html += `
           <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
             <div>
